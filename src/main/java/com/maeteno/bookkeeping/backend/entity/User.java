@@ -1,0 +1,31 @@
+package com.maeteno.bookkeeping.backend.entity;
+
+import lombok.Data;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Data
+@Table("users")
+public class User {
+    @Id
+    private UUID id;
+    
+    @Column("username")
+    private String username;
+    
+    @Column("email")
+    private String email;
+    
+    @Column("password_hash")
+    private String passwordHash;
+    
+    @Column("created_at")
+    private LocalDateTime createdAt;
+    
+    @Column("updated_at")
+    private LocalDateTime updatedAt;
+}
