@@ -1,7 +1,38 @@
 services:
-    app:
-        build: .
-        ports:
-            - "3000:3000"
-        volumes:
-            - .:/app
+  postgres:
+    image: postgres:15-alpine
+    container_name: bookkeeping-postgres
+    environment:
+      POSTGRES_DB: bookkeeping
+      POSTGRES_USER: bookkeeping
+      POSTGRES_PASSWORD: bookkeeping
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./src/main/resources/db:/docker-entrypoint-initdb.d
+    networks:
+      - bookkeeping-network
+
+  app:
+    build: .
+    container_name: bookkeeping-app
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    environment:
+      SPRING_R2DBC_URL: r2dbc:postgresql://postgres:5432/bookkeeping
+      SPRING_R2DBC_USERNAME: bookkeeping
+      SPRING_R2DBC_PASSWORD: bookkeeping
+    depends_on:
+      - postgres
+    networks:
+      - bookkeeping-network
+
+volumes:
+  postgres_data:
+
+networks:
+  bookkeeping-network:
+    driver: bridge
