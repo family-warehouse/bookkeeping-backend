@@ -3,6 +3,7 @@
 ## 第一阶段：项目配置和依赖管理
 
 ### 1.1 更新pom.xml添加必要依赖
+
 ```xml
 <!-- 需要添加的依赖 -->
 <dependency>
@@ -42,6 +43,7 @@
 ```
 
 ### 1.2 配置application.properties
+
 ```properties
 # 数据库配置
 spring.r2dbc.url=r2dbc:postgresql://localhost:5432/bookkeeping
@@ -63,6 +65,7 @@ logging.level.com.maeteno.bookkeeping=DEBUG
 ## 第二阶段：数据库脚本
 
 ### 2.1 创建数据库初始化脚本
+
 ```sql
 -- 创建数据库
 CREATE DATABASE bookkeeping;

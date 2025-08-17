@@ -18,6 +18,7 @@ src/main/java/com/maeteno/bookkeeping/backend/
 ## 实体类设计
 
 ### User实体
+
 ```java
 @Data
 @Table("users")
@@ -43,6 +44,7 @@ public class User {
 ```
 
 ### AccountBook实体
+
 ```java
 @Data
 @Table("account_books")
@@ -65,6 +67,7 @@ public class AccountBook {
 ```
 
 ### Category实体
+
 ```java
 @Data
 @Table("categories")
@@ -93,6 +96,7 @@ public class Category {
 ```
 
 ### Transaction实体
+
 ```java
 @Data
 @Table("transactions")
@@ -132,11 +136,13 @@ public class Transaction {
 ## API端点详细设计
 
 ### 认证相关
+
 - POST /api/v1/auth/register - 用户注册
 - POST /api/v1/auth/login - 用户登录
 - POST /api/v1/auth/logout - 用户登出
 
 ### 账本管理
+
 - GET /api/v1/account-books - 获取用户账本列表
 - POST /api/v1/account-books - 创建新账本
 - GET /api/v1/account-books/{id} - 获取账本详情
@@ -146,12 +152,14 @@ public class Transaction {
 - DELETE /api/v1/account-books/{id}/users/{userId} - 从账本移除用户
 
 ### 分类管理
+
 - GET /api/v1/account-books/{accountBookId}/categories - 获取账本分类
 - POST /api/v1/account-books/{accountBookId}/categories - 创建分类
 - PUT /api/v1/categories/{id} - 更新分类
 - DELETE /api/v1/categories/{id} - 删除分类
 
 ### 交易记录
+
 - GET /api/v1/account-books/{accountBookId}/transactions - 获取交易记录
 - POST /api/v1/account-books/{accountBookId}/transactions - 创建交易记录
 - GET /api/v1/transactions/{id} - 获取交易详情
@@ -161,6 +169,7 @@ public class Transaction {
 ## 实施步骤优先级
 
 ### 高优先级（必须完成）
+
 1. 配置PostgreSQL连接和依赖
 2. 创建实体类
 3. 创建Repository层
@@ -168,5 +177,6 @@ public class Transaction {
 5. 创建基础Controller层
 
 ### 中优先级（重要功能）
+
 6. 用户认证和授权
 7. 账本用户关联逻辑
