@@ -1,6 +1,7 @@
 package com.maeteno.bookkeeping.backend.security;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.ReactiveSecurityContextHolder;
@@ -23,15 +24,15 @@ public class JwtAuthenticationWebFilter implements WebFilter {
     private final JwtUtil jwtUtil;
 
     @Override
-    public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
+    public @NonNull Mono<Void> filter(@NonNull ServerWebExchange exchange, @NonNull WebFilterChain chain) {
         String path = exchange.getRequest().getPath().value();
-        
+
         // 跳过认证接口和公开接口
-        if (path.startsWith("/api/v1/auth/") || 
-            path.startsWith("/v3/api-docs") || 
-            path.startsWith("/swagger-ui") || 
-            path.startsWith("/webjars/") ||
-            path.equals("/swagger-ui.html")) {
+        if (path.startsWith("/api/v1/auth/") ||
+                path.startsWith("/v3/api-docs") ||
+                path.startsWith("/swagger-ui") ||
+                path.startsWith("/webjars/") ||
+                path.equals("/swagger-ui.html")) {
             return chain.filter(exchange);
         }
 
@@ -43,20 +44,20 @@ public class JwtAuthenticationWebFilter implements WebFilter {
                 .switchIfEmpty(chain.filter(exchange));
     }
 
-    private Mono<String> extractToken(ServerWebExchange exchange) {
+    private @NonNull Mono<String> extractToken(@NonNull ServerWebExchange exchange) {
         String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
-        
+
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
             log.debug("提取到JWT token: {}", token.substring(0, Math.min(token.length(), 20)) + "...");
             return Mono.just(token);
         }
-        
+
         log.debug("未找到有效的Authorization header");
         return Mono.empty();
     }
 
-    private Mono<Authentication> authenticateToken(String token) {
+    private @NonNull Mono<Authentication> authenticateToken(@NonNull String token) {
         try {
             if (jwtUtil.isTokenExpired(token)) {
                 log.warn("JWT token已过期");
@@ -65,13 +66,13 @@ public class JwtAuthenticationWebFilter implements WebFilter {
 
             String userId = jwtUtil.getUserIdFromToken(token);
             String username = jwtUtil.getUsernameFromToken(token);
-            
+
             log.debug("JWT token验证成功，用户ID: {}, 用户名: {}", userId, username);
-            
+
             // 创建认证对象，principal为userId，便于在服务中使用
             Authentication auth = new UsernamePasswordAuthenticationToken(userId, null, null);
             return Mono.just(auth);
-            
+
         } catch (Exception e) {
             log.warn("JWT token验证失败: {}", e.getMessage());
             return Mono.empty();
