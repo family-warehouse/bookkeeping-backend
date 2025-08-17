@@ -1,11 +1,13 @@
 package com.maeteno.bookkeeping.backend.repository;
 
-import com.maeteno.bookkeeping.backend.entity.User;
+import java.util.UUID;
+
 import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import org.springframework.stereotype.Repository;
-import reactor.core.publisher.Mono;
 
-import java.util.UUID;
+import com.maeteno.bookkeeping.backend.entity.User;
+
+import reactor.core.publisher.Mono;
 
 @Repository
 public interface UserRepository extends ReactiveCrudRepository<User, UUID> {

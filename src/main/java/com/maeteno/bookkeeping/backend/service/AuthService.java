@@ -1,19 +1,20 @@
 package com.maeteno.bookkeeping.backend.service;
 
+import java.time.LocalDateTime;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
 import com.maeteno.bookkeeping.backend.dto.AuthResponse;
 import com.maeteno.bookkeeping.backend.dto.LoginRequest;
 import com.maeteno.bookkeeping.backend.dto.RegisterRequest;
 import com.maeteno.bookkeeping.backend.entity.User;
 import com.maeteno.bookkeeping.backend.repository.UserRepository;
 import com.maeteno.bookkeeping.backend.util.JwtUtil;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
-
-import java.time.LocalDateTime;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -27,9 +28,10 @@ public class AuthService {
     public Mono<AuthResponse> register(RegisterRequest request) {
         log.info("开始用户注册流程，用户名: {}, 邮箱: {}", request.getUsername(), request.getEmail());
 
-        return userRepository.existsByUsername(request.getUsername()).doOnNext(exists -> log.debug(
-                "检查用户名是否存在 - SQL: SELECT COUNT(*) > 0 FROM users WHERE username = '{}', 结果: {}",
-                request.getUsername(), exists))
+        return userRepository.existsByUsername(request.getUsername())
+                .doOnNext(exists -> log.debug(
+                        "检查用户名是否存在 - SQL: SELECT COUNT(*) > 0 FROM users WHERE username = '{}', 结果: {}",
+                        request.getUsername(), exists))
                 .doOnError(error -> log.error("检查用户名存在性时发生错误，用户名: {}, 错误: {}",
                         request.getUsername(), error.getMessage(), error))
                 .flatMap(existsByUsername -> {
@@ -86,7 +88,8 @@ public class AuthService {
                 .switchIfEmpty(Mono.defer(() -> {
                     log.warn("用户登录失败，用户名不存在: {}", request.getUsername());
                     return Mono.error(new RuntimeException("用户名或密码错误"));
-                })).flatMap(user -> {
+                }))
+                .flatMap(user -> {
                     log.debug("验证用户密码，用户ID: {}", user.getId());
                     if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
                         log.warn("用户登录失败，密码错误，用户名: {}, 用户ID: {}", request.getUsername(),
@@ -99,7 +102,8 @@ public class AuthService {
                     log.debug("为用户生成JWT令牌，用户ID: {}", user.getId());
                     return Mono.just(new AuthResponse(token, user.getId(), user.getUsername(),
                             user.getEmail()));
-                }).doOnError(error -> log.error("用户登录流程失败，用户名: {}, 最终错误: {}", request.getUsername(),
+                })
+                .doOnError(error -> log.error("用户登录流程失败，用户名: {}, 最终错误: {}", request.getUsername(),
                         error.getMessage(), error));
     }
 }

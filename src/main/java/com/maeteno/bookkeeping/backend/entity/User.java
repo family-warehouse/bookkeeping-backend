@@ -1,12 +1,13 @@
 package com.maeteno.bookkeeping.backend.entity;
 
-import lombok.Data;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
+import lombok.Data;
 
 @Data
 @Table("users")
