@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.maeteno.bookkeeping.backend.entity.TransactionType;
 
 import jakarta.validation.constraints.DecimalMin;
@@ -28,5 +29,6 @@ public class CreateTransactionRequest {
     private String description;
     
     @NotNull(message = "交易日期不能为空")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime transactionDate;
 }
