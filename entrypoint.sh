@@ -11,8 +11,7 @@ dev_commands() {
 # Production environment commands
 prod_commands() {
     echo "Running production environment commands..."
-    mvn clean install
-    mvn spring-boot:run
+    java -jar target/bookkeeping-backend-0.0.1-SNAPSHOT.jar
 }
 
 check_env() {
