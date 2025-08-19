@@ -15,6 +15,17 @@ prod_commands() {
     mvn spring-boot:run
 }
 
+check_env() {
+    if ! command -v java &> /dev/null
+    then
+        echo "Java could not be found, setting JAVA_HOME and PATH..."
+        export JAVA_HOME=/opt/jdk-17.0.12/
+        export PATH=$JAVA_HOME/bin:/opt/apache-maven-3.9.11/bin:$PATH
+    fi
+}
+
+check_env
+
 # prod_commands
 # Check environment variables to determine the running environment
 if [ "$app_env" = "production" ] || [ "$app_env" = "prod" ] ; then
