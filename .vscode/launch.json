@@ -2,6 +2,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "BookkeepingBackendApplication",
+            "request": "launch",
+            "mainClass": "com.maeteno.bookkeeping.backend.BookkeepingBackendApplication",
+            "projectName": "hello"
+        },
+        {
+            "type": "java",
             "name": "Spring Boot-BookkeepingBackendApplication<bookkeeping-backend>",
             "request": "launch",
             "cwd": "${workspaceFolder}",
