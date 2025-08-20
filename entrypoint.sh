@@ -11,7 +11,7 @@ dev_commands() {
 # Production environment commands
 prod_commands() {
     echo "Running production environment commands..."
-    java -jar target/bookkeeping-backend-0.0.1-SNAPSHOT.jar
+    java -jar target/bookkeeping-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 }
 
 check_env() {

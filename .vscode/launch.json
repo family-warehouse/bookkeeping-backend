@@ -2,20 +2,12 @@
     "configurations": [
         {
             "type": "java",
-            "name": "BookkeepingBackendApplication",
-            "request": "launch",
-            "mainClass": "com.maeteno.bookkeeping.backend.BookkeepingBackendApplication",
-            "projectName": "hello"
-        },
-        {
-            "type": "java",
-            "name": "Spring Boot-BookkeepingBackendApplication<bookkeeping-backend>",
+            "name": "[Local] BookkeepingBackendApplication",
             "request": "launch",
             "cwd": "${workspaceFolder}",
             "mainClass": "com.maeteno.bookkeeping.backend.BookkeepingBackendApplication",
             "projectName": "bookkeeping-backend",
-            "args": "",
-            "envFile": "${workspaceFolder}/.env"
+            "args": "--spring.profiles.active=local"
         }
     ]
 }
