@@ -5,13 +5,13 @@ app_env=${1:-development}
 # Development environment commands
 dev_commands() {
     echo "Running development environment commands..."
-    mvn spring-boot:run
+    ./mvnw spring-boot:run -pl book-app
 }
 
 # Production environment commands
 prod_commands() {
     echo "Running production environment commands..."
-    java -jar target/bookkeeping-backend-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+    java -jar book-app/target/book-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 }
 
 check_env() {

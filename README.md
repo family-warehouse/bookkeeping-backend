@@ -93,14 +93,21 @@ Content-Type: application/json
 ## 项目结构
 
 ```
-src/main/java/com/maeteno/bookkeeping/backend/
-├── config/           # 配置类
-├── controller/       # REST控制器
-├── dto/             # 数据传输对象
-├── entity/          # 实体类
-├── repository/      # 数据访问层
-├── service/         # 业务逻辑层
-└── util/            # 工具类
+  bookkeeping-backend/
+  ├── pom.xml (父POM)
+  ├── book-core/ (核心业务逻辑模块)
+  │   ├── entity/ → core.entity
+  │   ├── repository/ → core.repository
+  │   ├── service/ → core.service
+  │   ├── util/ → core.util
+  │   └── dto/ → core.dto
+  ├── book-api/ (REST API控制器模块)
+  │   └── controller/ → api.controller
+  ├── book-app/ (应用启动和配置模块)
+  │   ├── BookkeepingBackendApplication.java
+  │   ├── config/ → app.config
+  │   └── security/ → app.security
+  └── book-ai/ (未来AI功能模块)
 ```
 
 ## 配置说明

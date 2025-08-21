@@ -4,8 +4,8 @@
             "type": "java",
             "name": "[Local] BookkeepingBackendApplication",
             "request": "launch",
-            "cwd": "${workspaceFolder}",
-            "mainClass": "com.maeteno.bookkeeping.backend.BookkeepingBackendApplication",
+            "cwd": "${workspaceFolder}/book-app",
+            "mainClass": "com.maeteno.bookkeeping.backend.app.BookkeepingBackendApplication",
             "projectName": "bookkeeping-backend",
             "args": "--spring.profiles.active=local"
         }

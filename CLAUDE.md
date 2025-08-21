@@ -7,20 +7,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Build and Run
 
 ```bash
-# Build the application
+# Build all modules
 ./mvnw clean compile
 
-# Run tests
+# Run tests for all modules
 ./mvnw test
 
-# Run the application
-./mvnw spring-boot:run
+# Run the application (from book-app module)
+./mvnw spring-boot:run -pl book-app
 
-# Package the application
+# Package all modules
 ./mvnw clean package
 
 # Run specific test class
-./mvnw test -Dtest=BookkeepingBackendApplicationTests
+./mvnw test -Dtest=BookkeepingBackendApplicationTests -pl book-app
+
+# Build specific module
+./mvnw clean compile -pl book-core
+./mvnw clean compile -pl book-api
+./mvnw clean compile -pl book-app
+./mvnw clean compile -pl book-ai
 ```
 
 ### Docker Development
@@ -35,22 +41,43 @@ docker-compose up --build
 
 ## Architecture Overview
 
-This is a **Spring Boot 3.5.3 reactive web application** using WebFlux for non-blocking, asynchronous request handling. Key architectural decisions:
+This is a **multi-module Spring Boot 3.5.4 reactive web application** using WebFlux for non-blocking, asynchronous request handling. The application is organized into separate modules for better separation of concerns and maintainability.
 
 ### Technology Stack
 
-- **Java 21** - Latest LTS version
+- **Java 17** - LTS version
 - **Spring Boot WebFlux** - Reactive web framework instead of traditional Spring MVC
-- **Maven** - Build tool with wrapper included
+- **Maven Multi-Module** - Build tool with wrapper included, organized in modules
 - **Lombok** - Code generation for reducing boilerplate
 - **Spring Boot DevTools** - Hot reloading during development
 - **Docker Compose** - Container orchestration for local development
 
-### Project Structure
+### Multi-Module Project Structure
 
 ```
-src/main/java/com/maeteno/bookkeeping/backend/
-├── BookkeepingBackendApplication.java    # Main Spring Boot application class
+bookkeeping-backend/
+├── pom.xml                    # Parent POM
+├── book-core/                 # Core business logic module
+│   ├── pom.xml
+│   └── src/main/java/com/maeteno/bookkeeping/backend/core/
+│       ├── entity/           # JPA entities
+│       ├── repository/       # R2DBC repositories
+│       ├── service/          # Business services
+│       ├── util/             # Utility classes
+│       └── dto/              # Data transfer objects
+├── book-api/                  # REST API controllers
+│   ├── pom.xml
+│   └── src/main/java/com/maeteno/bookkeeping/backend/api/
+│       └── controller/       # REST controllers
+├── book-app/                  # Application startup and configuration
+│   ├── pom.xml
+│   └── src/main/java/com/maeteno/bookkeeping/backend/app/
+│       ├── BookkeepingBackendApplication.java  # Main class
+│       ├── config/           # Spring configuration
+│       └── security/         # Security configuration
+└── book-ai/                   # Future AI functionality
+    ├── pom.xml
+    └── src/main/java/com/maeteno/bookkeeping/backend/ai/
 ```
 
 ### Reactive Architecture
@@ -71,7 +98,8 @@ src/main/java/com/maeteno/bookkeeping/backend/
 - **JUnit 5** with Spring Boot Test support
 - **Reactor Test** for testing reactive components
 - Context loading test verifies Spring application startup
-- Tests run with `./mvnw test` or specific test classes with `-Dtest=ClassName`
+- Tests run with `./mvnw test` for all modules or specific test classes with `-Dtest=ClassName -pl module-name`
+- Module-specific testing allows for isolated testing of business logic, API, and application layers
 
 ## Key Configuration
 
