@@ -154,6 +154,10 @@ docker-compose up --build
 - **Lombok** - 减少样板代码
 - **Bean Validation** - 输入验证
 
+```bash
+export POSTGRES_PASSWORD=$(kubectl get secret --namespace default my-postgresql -o jsonpath="{.data.postgres-password}" | base64 -d)      
+```
+
 ## 许可证
 
 本项目采用 MIT 许可证
