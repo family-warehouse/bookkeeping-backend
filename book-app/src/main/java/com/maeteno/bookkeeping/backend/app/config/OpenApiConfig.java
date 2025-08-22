@@ -34,8 +34,11 @@ public class OpenApiConfig {
                                 .url("http://localhost:8080")
                                 .description("本地开发环境"),
                         new Server()
-                                .url("https://api.maeteno.com")
-                                .description("生产环境")))
+                                .url("https://wxxyjpnooetg.sealosgzg.site")
+                                .description("开发调试环境"),
+                        new Server()
+                                .url("https://xffotdkhpvpn.sealosgzg.site")
+                                .description("UAT 环境")))
                 .addSecurityItem(new SecurityRequirement().addList("Bearer Authentication"))
                 .components(new io.swagger.v3.oas.models.Components()
                         .addSecuritySchemes("Bearer Authentication",
