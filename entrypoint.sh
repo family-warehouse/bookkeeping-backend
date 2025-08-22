@@ -18,7 +18,7 @@ check_env() {
     if ! command -v java &> /dev/null
     then
         echo "Java could not be found, setting JAVA_HOME and PATH..."
-        export JAVA_HOME=/opt/jdk-17.0.12/
+        export JAVA_HOME=/opt/jdk-21.0.8/
         export PATH=$JAVA_HOME/bin:/opt/apache-maven-3.9.11/bin:$PATH
     fi
 }
