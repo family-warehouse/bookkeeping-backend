@@ -1,20 +1,43 @@
 {
-    "configurations": [
-        {
-            "type": "java",
-            "name": "[Local] BookkeepingBackendApplication",
-            "request": "launch",
-            "mainClass": "com.maeteno.bookkeeping.backend.app.BookkeepingBackendApplication",
-            "projectName": "book-app",
-            "args": "--spring.profiles.active=local"
-        },
-        {
-            "type": "java",
-            "name": "[Dev] BookkeepingBackendApplication",
-            "request": "launch",
-            "mainClass": "com.maeteno.bookkeeping.backend.app.BookkeepingBackendApplication",
-            "projectName": "book-app",
-            "args": "--spring.profiles.active=dev"
-        }
-    ]
+  "configurations": [
+    {
+        "type": "java",
+        "name": "GatewayApplication",
+        "request": "launch",
+        "mainClass": "com.maeteno.bookkeeping.backend.gateway.GatewayApplication",
+        "projectName": "book-gateway"
+    },
+    {
+        "type": "java",
+        "name": "[Local] App",
+        "request": "launch",
+        "mainClass": "com.maeteno.bookkeeping.backend.app.BookkeepingBackendApplication",
+        "projectName": "book-app",
+        "args": "--spring.profiles.active=local"
+    },
+    {
+        "type": "java",
+        "name": "[Dev] App",
+        "request": "launch",
+        "mainClass": "com.maeteno.bookkeeping.backend.app.BookkeepingBackendApplication",
+        "projectName": "book-app",
+        "args": "--spring.profiles.active=dev"
+    },
+    {
+        "type": "java",
+        "name": "[Local] Gateway",
+        "request": "launch",
+        "mainClass": "com.maeteno.bookkeeping.backend.gateway.GatewayApplication",
+        "projectName": "book-gateway",
+        "args": "--spring.profiles.active=local"
+    },
+    {
+        "type": "java",
+        "name": "[Dev] Gateway",
+        "request": "launch",
+        "mainClass": "com.maeteno.bookkeeping.backend.gateway.GatewayApplication",
+        "projectName": "book-gateway",
+        "args": "--spring.profiles.active=dev"
+    }
+]
 }
