@@ -1,0 +1,22 @@
+# 开发环境配置
+gateway:
+  services:
+    bookkeeping:
+      url: http://localhost:8081
+    # 示例：其他微服务可以在这里添加
+    # user-service:
+    #   url: http://localhost:8082
+    # order-service:
+    #   url: http://localhost:8083
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.web.reactive: DEBUG
+    reactor.netty: DEBUG
+    
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"

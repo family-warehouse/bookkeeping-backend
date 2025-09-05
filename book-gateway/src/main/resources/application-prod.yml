@@ -1,0 +1,21 @@
+# 生产环境配置
+gateway:
+  services:
+    bookkeeping:
+      url: ${BOOKKEEPING_URL:http://bookkeeping-service:8080}
+    # 示例：其他微服务配置
+    # user-service:
+    #   url: ${USER_SERVICE_URL:http://user-service:8080}
+    # order-service:
+    #   url: ${ORDER_SERVICE_URL:http://order-service:8080}
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    org.springframework.web.reactive: INFO
+    
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

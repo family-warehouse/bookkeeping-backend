@@ -16,6 +16,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Run the application (from book-app module)
 ./mvnw spring-boot:run -pl book-app
 
+# Run the gateway (from book-gateway module)
+./mvnw spring-boot:run -pl book-gateway
+
 # Package all modules
 ./mvnw clean package
 
@@ -27,6 +30,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ./mvnw clean compile -pl book-api
 ./mvnw clean compile -pl book-app
 ./mvnw clean compile -pl book-ai
+./mvnw clean compile -pl book-gateway
 ```
 
 ### Docker Development
@@ -75,9 +79,14 @@ bookkeeping-backend/
 │       ├── BookkeepingBackendApplication.java  # Main class
 │       ├── config/           # Spring configuration
 │       └── security/         # Security configuration
-└── book-ai/                   # Future AI functionality
+├── book-ai/                   # Future AI functionality
+│   ├── pom.xml
+│   └── src/main/java/com/maeteno/bookkeeping/backend/ai/
+└── book-gateway/              # Spring Cloud Gateway API网关
     ├── pom.xml
-    └── src/main/java/com/maeteno/bookkeeping/backend/ai/
+    └── src/main/java/com/maeteno/bookkeeping/backend/gateway/
+        ├── GatewayApplication.java  # 网关启动类
+        └── FallbackController.java  # 降级处理
 ```
 
 ### Reactive Architecture
@@ -105,5 +114,63 @@ bookkeeping-backend/
 
 - Application name: `bookkeeping-backend`
 - Docker Compose currently disabled (`spring.docker.compose.enabled=false`)
-- Default Spring Boot server port (8080) unless configured otherwise
+- **网关端口**: 8080 (book-gateway模块)
+- **应用端口**: 8081 (book-app模块)
 - Lombok annotation processing configured in Maven compiler plugin
+
+## 网关配置
+
+### 路由规则 (book-gateway模块)
+- `/api/**` → 后端服务 (去除`/api`前缀)
+- `/actuator/**` → 后端服务健康检查
+- `/**` → 其他请求直接转发
+
+### 服务地址配置
+通过配置文件管理所有服务地址，支持环境变量覆盖:
+
+```yaml
+# application.yml
+gateway:
+  services:
+    bookkeeping:
+      url: http://localhost:8081
+
+# application-prod.yml  
+gateway:
+  services:
+    bookkeeping:
+      url: ${BOOKKEEPING_URL:http://bookkeeping-service:8080}
+```
+
+### 添加新服务示例
+```yaml
+gateway:
+  services:
+    bookkeeping:
+      url: http://localhost:8081
+    user-service:
+      url: http://localhost:8082
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: user-service-api
+          uri: ${gateway.services.user-service.url}
+          predicates:
+            - Path=/users/**
+```
+
+## 更新日志
+
+### 2025-09-05 - Gateway模块重构
+- **问题**: 初始Gateway配置中的自定义配置属性和复杂过滤器导致路由失败
+- **解决方案**: 
+  - 简化路由配置，使用标准的Spring Boot配置属性
+  - 移除复杂的重试和熔断器配置，确保基本路由功能正常
+  - 优化配置结构，使用`gateway.services`命名空间管理服务地址
+- **配置变更**:
+  - `services.bookkeeping.host:port` → `gateway.services.bookkeeping.url`
+  - 移除了Retry和CircuitBreaker过滤器
+  - 保持了StripPrefix和CORS配置
+- **验证**: 测试通过，路由功能正常工作
