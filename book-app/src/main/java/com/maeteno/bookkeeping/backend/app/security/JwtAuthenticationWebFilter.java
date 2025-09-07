@@ -45,6 +45,7 @@ public class JwtAuthenticationWebFilter implements WebFilter {
     }
 
     private @NonNull Mono<String> extractToken(@NonNull ServerWebExchange exchange) {
+        log.debug("开始提取JWT token, Headers: {}", exchange.getRequest().getHeaders());
         String authHeader = exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
