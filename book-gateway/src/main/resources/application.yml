@@ -20,8 +20,9 @@ spring:
           uri: ${gateway.services.bookkeeping.url}
           predicates:
             - Path=/api/**
-          filters:
-            - StripPrefix=1
+          #去掉/api前缀
+          #filters:
+          #  - StripPrefix=1
         # 健康检查路由 - 直接转发
         - id: bookkeeping-health  
           uri: ${gateway.services.bookkeeping.url}

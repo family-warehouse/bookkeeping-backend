@@ -53,7 +53,7 @@ public class JwtAuthenticationWebFilter implements WebFilter {
             return Mono.just(token);
         }
 
-        log.debug("未找到有效的Authorization header");
+        log.debug("未找到有效的Authorization header, path: {}", exchange.getRequest().getPath().value());
         return Mono.empty();
     }
 
