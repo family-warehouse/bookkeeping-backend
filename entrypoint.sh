@@ -11,7 +11,8 @@ dev_commands() {
 # Production environment commands
 prod_commands() {
     echo "Running production environment commands..."
-    java -jar book-app/target/book-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+    nohup java -jar book-app/target/book-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod > book-app.log 2>&1 &
+    java -jar book-gateway/target/book-gateway-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 }
 
 check_env() {
