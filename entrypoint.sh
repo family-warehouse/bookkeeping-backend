@@ -1,17 +1,18 @@
 #!/bin/bash
 
 app_env=${1:-development}
+app_name=${2:-book-app}
 
 # Development environment commands
 dev_commands() {
     echo "Running development environment commands..."
-    ./mvnw spring-boot:run -pl book-app
+    ./mvnw spring-boot:run -pl $app_name
 }
 
 # Production environment commands
 prod_commands() {
     echo "Running production environment commands..."
-    java -jar book-app/target/book-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
+    java -jar $app_name/target/$app_name-0.0.1-SNAPSHOT.jar --spring.profiles.active=prod
 }
 
 check_env() {
