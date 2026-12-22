@@ -99,8 +99,6 @@ jobs:
         timeout-minutes: 20
         env:
           NAMESPACE: ${{ steps.registry.outputs.namespace }}
-          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
           SEALOS_PUBLIC_DOMAIN: ${{ vars.SEALOS_PUBLIC_DOMAIN || 'sealosgzg.site' }}
           ACME_EMAIL: ${{ vars.ACME_EMAIL || 'bookkeeping-preview@sealosgzg.site' }}
           APP_IMAGE: ${{ steps.registry.outputs.prefix }}/app:pr-${{ github.event.number }}-${{ github.sha }}
@@ -113,13 +111,6 @@ jobs:
           host="$app.$SEALOS_PUBLIC_DOMAIN"
           url="https://$host"
 
-          for name in GHCR_USERNAME GHCR_READ_TOKEN; do
-            if [[ -z "${!name}" ]]; then
-              echo "Missing required GitHub secret: $name" >&2
-              exit 1
-            fi
-          done
-
           # Preserve generated values across synchronize events; the preview Secret is removed on close.
           if ! kubectl -n "$namespace" get secret "$app-secrets" >/dev/null 2>&1; then
             db_value="$(openssl rand -hex 32)"
@@ -128,12 +119,6 @@ jobs:
               --from-literal=POSTGRES_PASSWORD="$db_value" \
               --from-literal=JWT_SECRET="$jwt_value"
           fi
-
-          kubectl -n "$namespace" create secret docker-registry "$app-ghcr" \
-            --docker-server=ghcr.io \
-            --docker-username="$GHCR_USERNAME" \
-            --docker-password="$GHCR_READ_TOKEN" \
-            --dry-run=client -o yaml | kubectl -n "$namespace" apply -f -
 
           sed \
             -e "s|__APP_NAME__|$app|g" \

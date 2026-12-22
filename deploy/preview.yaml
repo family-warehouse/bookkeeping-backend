@@ -106,8 +106,6 @@ spec:
         app.kubernetes.io/component: app
         bookkeeping.dev/pr: "__PR_NUMBER__"
     spec:
-      imagePullSecrets:
-        - name: __APP_NAME__-ghcr
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -224,8 +222,6 @@ spec:
         app.kubernetes.io/component: gateway
         bookkeeping.dev/pr: "__PR_NUMBER__"
     spec:
-      imagePullSecrets:
-        - name: __APP_NAME__-ghcr
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
