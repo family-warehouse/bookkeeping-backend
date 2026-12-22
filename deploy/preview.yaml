@@ -107,7 +107,7 @@ spec:
         bookkeeping.dev/pr: "__PR_NUMBER__"
     spec:
       imagePullSecrets:
-        - name: __APP_NAME__-registry
+        - name: __APP_NAME__-ghcr
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -225,7 +225,7 @@ spec:
         bookkeeping.dev/pr: "__PR_NUMBER__"
     spec:
       imagePullSecrets:
-        - name: __APP_NAME__-registry
+        - name: __APP_NAME__-ghcr
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

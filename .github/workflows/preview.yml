@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
   pull-requests: write
 
 concurrency:
@@ -20,6 +21,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment:
       name: preview-pr-${{ github.event.number }}
       url: https://bookkeeping-backend-pr-${{ github.event.number }}.${{ vars.SEALOS_PUBLIC_DOMAIN || 'sealosgzg.site' }}
@@ -50,7 +52,13 @@ jobs:
           printf '%s\n' "$SEALOS_KUBECONFIG" > "$RUNNER_TEMP/kube/config"
           echo "KUBECONFIG=$RUNNER_TEMP/kube/config" >> "$GITHUB_ENV"
 
-      - name: Sign in to the workspace registry
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Resolve workspace namespace and image prefix
         id: registry
         run: |
           set -euo pipefail
@@ -59,72 +67,44 @@ jobs:
             echo 'The kubeconfig must select a Sealos workspace namespace.' >&2
             exit 1
           fi
-
-          # The workspace registry credential is stored in the namespace. Read it here so the
-          # runner can push; the credential itself is never written to the log or the step output.
-          names="$(kubectl -n "$namespace" get secret -o json | jq -r '.items[] | select(.type == "kubernetes.io/dockerconfigjson") | .metadata.name')"
-          registry_host=''
-          registry_secret_name=''
-          while read -r name; do
-            if [[ -z "$name" ]]; then
-              continue
-            fi
-            config="$(kubectl -n "$namespace" get secret "$name" -o jsonpath='{.data.\.dockerconfigjson}' | base64 -d)"
-            host="$(jq -r '.auths | keys[0] // empty' <<<"$config")"
-            if [[ "$host" =~ ^[a-z0-9.-]+$ ]]; then
-              registry_host="$host"
-              registry_secret_name="$name"
-              break
-            fi
-          done <<<"$names"
-          if [[ -z "$registry_host" ]]; then
-            echo 'No registry credential with a valid host was found in the workspace namespace.' >&2
-            exit 1
-          fi
-
-          auth="$(jq -r --arg host "$registry_host" '.auths[$host].auth // empty' <<<"$config" | base64 -d)"
-          if [[ -z "$auth" || "$auth" != *:* ]]; then
-            echo 'The workspace registry credential has no usable auth entry.' >&2
-            exit 1
-          fi
-          printf '%s' "${auth#*:}" | docker login "$registry_host" --username "${auth%%:*}" --password-stdin
-
-          echo "host=$registry_host" >> "$GITHUB_OUTPUT"
           echo "namespace=$namespace" >> "$GITHUB_OUTPUT"
-          echo "secret_name=$registry_secret_name" >> "$GITHUB_OUTPUT"
+          echo "prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
 
       - name: Build and push the app image
+        timeout-minutes: 20
         uses: docker/build-push-action@v6
         with:
           context: .
           file: deploy/Dockerfile.app
           push: true
-          tags: ${{ steps.registry.outputs.host }}/${{ steps.registry.outputs.namespace }}/bookkeeping-backend/app:pr-${{ github.event.number }}-${{ github.sha }}
+          tags: ${{ steps.registry.outputs.prefix }}/app:pr-${{ github.event.number }}-${{ github.sha }}
           cache-from: type=gha,scope=app
           cache-to: type=gha,mode=max,scope=app
 
       - name: Build and push the gateway image
+        timeout-minutes: 20
         uses: docker/build-push-action@v6
         with:
           context: .
           file: deploy/Dockerfile.gateway
           push: true
-          tags: ${{ steps.registry.outputs.host }}/${{ steps.registry.outputs.namespace }}/bookkeeping-backend/gateway:pr-${{ github.event.number }}-${{ github.sha }}
+          tags: ${{ steps.registry.outputs.prefix }}/gateway:pr-${{ github.event.number }}-${{ github.sha }}
           cache-from: type=gha,scope=gateway
           cache-to: type=gha,mode=max,scope=gateway
 
       - name: Create or update the preview
         id: deploy
+        timeout-minutes: 20
         env:
           NAMESPACE: ${{ steps.registry.outputs.namespace }}
-          REGISTRY_HOST: ${{ steps.registry.outputs.host }}
-          REGISTRY_SECRET_NAME: ${{ steps.registry.outputs.secret_name }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
           SEALOS_PUBLIC_DOMAIN: ${{ vars.SEALOS_PUBLIC_DOMAIN || 'sealosgzg.site' }}
           ACME_EMAIL: ${{ vars.ACME_EMAIL || 'bookkeeping-preview@sealosgzg.site' }}
-          APP_IMAGE: ${{ steps.registry.outputs.host }}/${{ steps.registry.outputs.namespace }}/bookkeeping-backend/app:pr-${{ github.event.number }}-${{ github.sha }}
-          GATEWAY_IMAGE: ${{ steps.registry.outputs.host }}/${{ steps.registry.outputs.namespace }}/bookkeeping-backend/gateway:pr-${{ github.event.number }}-${{ github.sha }}
+          APP_IMAGE: ${{ steps.registry.outputs.prefix }}/app:pr-${{ github.event.number }}-${{ github.sha }}
+          GATEWAY_IMAGE: ${{ steps.registry.outputs.prefix }}/gateway:pr-${{ github.event.number }}-${{ github.sha }}
           PR_NUMBER: ${{ github.event.number }}
         run: |
           set -euo pipefail
@@ -132,6 +112,13 @@ jobs:
           app="bookkeeping-backend-pr-$PR_NUMBER"
           host="$app.$SEALOS_PUBLIC_DOMAIN"
           url="https://$host"
+
+          for name in GHCR_USERNAME GHCR_READ_TOKEN; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing required GitHub secret: $name" >&2
+              exit 1
+            fi
+          done
 
           # Preserve generated values across synchronize events; the preview Secret is removed on close.
           if ! kubectl -n "$namespace" get secret "$app-secrets" >/dev/null 2>&1; then
@@ -142,12 +129,11 @@ jobs:
               --from-literal=JWT_SECRET="$jwt_value"
           fi
 
-          # Copy the workspace registry credential into a per-PR pull Secret; it is piped, never printed.
-          kubectl -n "$namespace" get secret "$REGISTRY_SECRET_NAME" -o json |
-            jq --arg name "$app-registry" --arg pr "$PR_NUMBER" '
-              {apiVersion, kind, type, data}
-              | .metadata = {name: $name, labels: {"app.kubernetes.io/managed-by": "github-actions", "bookkeeping.dev/pr": $pr}}' |
-            kubectl -n "$namespace" apply -f -
+          kubectl -n "$namespace" create secret docker-registry "$app-ghcr" \
+            --docker-server=ghcr.io \
+            --docker-username="$GHCR_USERNAME" \
+            --docker-password="$GHCR_READ_TOKEN" \
+            --dry-run=client -o yaml | kubectl -n "$namespace" apply -f -
 
           sed \
             -e "s|__APP_NAME__|$app|g" \
@@ -242,5 +228,5 @@ jobs:
             -l "app.kubernetes.io/managed-by=github-actions,bookkeeping.dev/pr=$PR_NUMBER" \
             --ignore-not-found
           kubectl -n "$namespace" delete secret \
-            "$app-secrets" "$app-registry" "$app-tls" "$app-acme-key" \
+            "$app-secrets" "$app-ghcr" "$app-tls" "$app-acme-key" \
             --ignore-not-found
