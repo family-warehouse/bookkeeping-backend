@@ -79,7 +79,7 @@ jobs:
           context: .
           file: deploy/Dockerfile.app
           push: true
-          tags: ${{ steps.registry.outputs.prefix }}/app:pr-${{ github.event.number }}-${{ github.sha }}
+          tags: ${{ steps.registry.outputs.prefix }}:app-pr-${{ github.event.number }}-${{ github.sha }}
           cache-from: type=gha,scope=app
           cache-to: type=gha,mode=max,scope=app
 
@@ -90,7 +90,7 @@ jobs:
           context: .
           file: deploy/Dockerfile.gateway
           push: true
-          tags: ${{ steps.registry.outputs.prefix }}/gateway:pr-${{ github.event.number }}-${{ github.sha }}
+          tags: ${{ steps.registry.outputs.prefix }}:gateway-pr-${{ github.event.number }}-${{ github.sha }}
           cache-from: type=gha,scope=gateway
           cache-to: type=gha,mode=max,scope=gateway
 
@@ -99,10 +99,12 @@ jobs:
         timeout-minutes: 20
         env:
           NAMESPACE: ${{ steps.registry.outputs.namespace }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
           SEALOS_PUBLIC_DOMAIN: ${{ vars.SEALOS_PUBLIC_DOMAIN || 'sealosgzg.site' }}
           ACME_EMAIL: ${{ vars.ACME_EMAIL || 'bookkeeping-preview@sealosgzg.site' }}
-          APP_IMAGE: ${{ steps.registry.outputs.prefix }}/app:pr-${{ github.event.number }}-${{ github.sha }}
-          GATEWAY_IMAGE: ${{ steps.registry.outputs.prefix }}/gateway:pr-${{ github.event.number }}-${{ github.sha }}
+          APP_IMAGE: ${{ steps.registry.outputs.prefix }}:app-pr-${{ github.event.number }}-${{ github.sha }}
+          GATEWAY_IMAGE: ${{ steps.registry.outputs.prefix }}:gateway-pr-${{ github.event.number }}-${{ github.sha }}
           PR_NUMBER: ${{ github.event.number }}
         run: |
           set -euo pipefail
@@ -110,6 +112,13 @@ jobs:
           app="bookkeeping-backend-pr-$PR_NUMBER"
           host="$app.$SEALOS_PUBLIC_DOMAIN"
           url="https://$host"
+
+          for name in GHCR_USERNAME GHCR_READ_TOKEN; do
+            if [[ -z "${!name}" ]]; then
+              echo "Missing required GitHub secret: $name" >&2
+              exit 1
+            fi
+          done
 
           # Preserve generated values across synchronize events; the preview Secret is removed on close.
           if ! kubectl -n "$namespace" get secret "$app-secrets" >/dev/null 2>&1; then
@@ -119,6 +128,12 @@ jobs:
               --from-literal=POSTGRES_PASSWORD="$db_value" \
               --from-literal=JWT_SECRET="$jwt_value"
           fi
+
+          kubectl -n "$namespace" create secret docker-registry "$app-ghcr" \
+            --docker-server=ghcr.io \
+            --docker-username="$GHCR_USERNAME" \
+            --docker-password="$GHCR_READ_TOKEN" \
+            --dry-run=client -o yaml | kubectl -n "$namespace" apply -f -
 
           sed \
             -e "s|__APP_NAME__|$app|g" \
