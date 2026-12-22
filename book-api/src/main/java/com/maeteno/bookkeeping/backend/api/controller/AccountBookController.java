@@ -112,8 +112,8 @@ public class AccountBookController {
     })
     public Mono<ResponseEntity<ResponseData<String>>> deleteAccountBook(@PathVariable UUID id) {
         return AuthUtil.getCurrentUserId()
-                .flatMap(userId -> accountBookService.deleteAccountBook(id, userId))
-                .map(result -> ResponseEntity.ok(ResponseData.success("账本删除成功", "ok")))
+                .flatMap(userId -> accountBookService.deleteAccountBook(id, userId)
+                        .thenReturn(ResponseEntity.ok(ResponseData.success("账本删除成功", "ok"))))
                 .onErrorReturn(ResponseEntity.status(HttpStatus.FORBIDDEN)
                         .body(ResponseData.error(403, "无权限删除该账本")));
     }

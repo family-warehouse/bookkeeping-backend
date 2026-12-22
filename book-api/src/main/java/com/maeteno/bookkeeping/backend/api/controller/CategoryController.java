@@ -113,8 +113,8 @@ public class CategoryController {
             @PathVariable UUID accountBookId,
             @PathVariable UUID categoryId) {
         return AuthUtil.getCurrentUserId()
-                .flatMap(userId -> categoryService.deleteCategory(categoryId, userId))
-                .map(result -> ResponseEntity.ok(ResponseData.success("分类删除成功", "ok")))
+                .flatMap(userId -> categoryService.deleteCategory(categoryId, userId)
+                        .thenReturn(ResponseEntity.ok(ResponseData.success("分类删除成功", "ok"))))
                 .onErrorReturn(ResponseEntity.status(HttpStatus.FORBIDDEN)
                         .body(ResponseData.error(403, "无权限删除该分类")));
     }

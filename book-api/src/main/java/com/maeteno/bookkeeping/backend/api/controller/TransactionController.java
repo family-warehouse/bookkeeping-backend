@@ -125,8 +125,8 @@ public class TransactionController {
     })
     public Mono<ResponseEntity<ResponseData<String>>> deleteTransaction(@PathVariable UUID id) {
         return AuthUtil.getCurrentUserId()
-                .flatMap(userId -> transactionService.deleteTransaction(id, userId))
-                .map(result -> ResponseEntity.ok(ResponseData.success("交易记录删除成功", "ok")))
+                .flatMap(userId -> transactionService.deleteTransaction(id, userId)
+                        .thenReturn(ResponseEntity.ok(ResponseData.success("交易记录删除成功", "ok"))))
                 .onErrorReturn(ResponseEntity.status(HttpStatus.FORBIDDEN)
                         .body(ResponseData.error(403, "无权限删除该交易记录")));
     }

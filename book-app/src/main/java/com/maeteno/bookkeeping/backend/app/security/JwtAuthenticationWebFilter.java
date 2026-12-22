@@ -1,5 +1,7 @@
 package com.maeteno.bookkeeping.backend.app.security;
 
+import java.util.Optional;
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -39,9 +41,12 @@ public class JwtAuthenticationWebFilter implements WebFilter {
         return extractToken(exchange)
                 .cast(String.class)
                 .flatMap(this::authenticateToken)
-                .flatMap(authentication -> chain.filter(exchange)
-                        .contextWrite(ReactiveSecurityContextHolder.withAuthentication(authentication)))
-                .switchIfEmpty(chain.filter(exchange));
+                .map(Optional::of)
+                .defaultIfEmpty(Optional.empty())
+                .flatMap(authentication -> authentication
+                        .map(auth -> chain.filter(exchange)
+                                .contextWrite(ReactiveSecurityContextHolder.withAuthentication(auth)))
+                        .orElseGet(() -> chain.filter(exchange)));
     }
 
     private @NonNull Mono<String> extractToken(@NonNull ServerWebExchange exchange) {
