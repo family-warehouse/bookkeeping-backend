@@ -1,0 +1,20 @@
+FROM eclipse-temurin:17-jdk AS build
+WORKDIR /workspace
+COPY .mvn .mvn
+COPY mvnw pom.xml ./
+COPY book-core/pom.xml book-core/pom.xml
+COPY book-api/pom.xml book-api/pom.xml
+COPY book-ai/pom.xml book-ai/pom.xml
+COPY book-app/pom.xml book-app/pom.xml
+COPY book-gateway/pom.xml book-gateway/pom.xml
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -pl book-gateway -am dependency:go-offline -DskipTests
+COPY book-gateway/src book-gateway/src
+RUN --mount=type=cache,target=/root/.m2 ./mvnw -pl book-gateway -am package -DskipTests
+
+FROM eclipse-temurin:17-jre
+RUN useradd --system --uid 10001 --create-home appuser
+WORKDIR /app
+COPY --from=build /workspace/book-gateway/target/book-gateway-0.0.1-SNAPSHOT.jar /app/app.jar
+USER appuser
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]
